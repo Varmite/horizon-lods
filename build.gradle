@@ -1,38 +1,83 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
 }
 
-repositories {
-	exclusiveContent {
-		forRepository { maven { url = 'https://api.modrinth.com/maven' } }
-		filter { includeGroup 'maven.modrinth' }
+configure(subprojects.findAll { it.name != 'viafabric-fix' }) {
+	def before = { String version ->
+		def parts = { String v -> v.tokenize('.')*.toInteger() + [0, 0] }
+		def (a, b) = [parts(minecraft_version), parts(version)]
+		def i = (0..2).find { a[it] != b[it] }
+		i != null && a[i] < b[i]
 	}
+	// Minecraft is no longer obfuscated from 26.1 on.
+	def obfuscated = before('26.1')
+	def java = obfuscated ? 21 : 25
+
+	apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+	base.archivesName = 'horizon-lods'
+	version = "${rootProject.version}+${project.name}"
+
+	repositories {
+		exclusiveContent {
+			forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+			filter { includeGroup 'maven.modrinth' }
+		}
+	}
+
+	dependencies {
+		def mod = obfuscated ? 'modImplementation' : 'implementation'
+		minecraft "com.mojang:minecraft:${minecraft_version}"
+		if (obfuscated) mappings loom.officialMojangMappings()
+		add(mod, "net.fabricmc:fabric-loader:${loader_version}")
+		add(mod, "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}")
+		add(mod, "maven.modrinth:distanthorizons:${distant_horizons_version}")
+
+		// Optional: only used when the server has it.
+		compileOnly "maven.modrinth:viaversion:${viaversion_version}"
+
+		if (!before('1.21') && before('1.21.11')) include project(':viafabric-fix')
+
+		testImplementation "org.junit.jupiter:junit-jupiter:${junit_version}"
+		testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	}
+
+	// The shared sources are written for the newest version; these are the names older ones had.
+	def names = [:]
+	if (before('26.1')) names += [
+			clientboundConfiguration: 'configurationS2C',
+			clientboundPlay: 'playS2C',
+			serverboundPlay: 'playC2S',
+			ServerLevelEvents: 'ServerWorldEvents',
+	]
+	if (before('1.21.11')) names += [Identifier: 'ResourceLocation']
+	if (before('1.21.6')) names += ['player.level()': 'player.serverLevel()']
+	if (before('1.21.2')) names += ['isSolidRender()': 'isSolidRender(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)']
+
+	def sources = tasks.register('versionSources', Sync) {
+		inputs.property 'names', names
+		from rootProject.file('src/main/java')
+		into layout.buildDirectory.dir('versionSources')
+		filter { line -> names.inject(line) { text, name -> text.replace(name.key, name.value) } }
+	}
+	sourceSets.main.java.srcDir sources
+	sourceSets.main.resources.srcDir rootProject.file('src/main/resources')
+	sourceSets.test.java.srcDir rootProject.file('src/test/java')
+
+	tasks.withType(JavaCompile).configureEach { options.release = java }
+
+	jar { from rootProject.file('LICENSE') }
+
+	processResources {
+		def values = [version: project.version, minecraft: minecraft_range, java: java]
+		def mixins = file('src/main/resources/horizon_lods.mixins.json').exists()
+		inputs.properties values
+		inputs.property 'mixins', mixins
+		filesMatching('fabric.mod.json') {
+			expand values
+			if (!mixins) filter { line -> line.contains('mixins') ? null : line }
+		}
+	}
+
+	test { useJUnitPlatform() }
 }
-
-dependencies {
-	minecraft "com.mojang:minecraft:${minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${loader_version}"
-	implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
-	implementation "maven.modrinth:distanthorizons:${distant_horizons_version}"
-
-	// Optional: only used when the server has it.
-	compileOnly "maven.modrinth:viaversion:${viaversion_version}"
-
-	testImplementation "org.junit.jupiter:junit-jupiter:${junit_version}"
-	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-}
-
-java {
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
-}
-
-jar { from "LICENSE" }
-
-processResources {
-	def version = project.version
-	inputs.property 'version', version
-	filesMatching('fabric.mod.json') { expand 'version': version }
-}
-
-test { useJUnitPlatform() }

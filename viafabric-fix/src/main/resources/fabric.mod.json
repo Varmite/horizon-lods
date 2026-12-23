@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "horizon_lods_viafabric_fix",
+  "version": "1.0.0",
+  "name": "Horizon LODs: ViaFabric fix",
+  "description": "Lets ViaFabric for Minecraft 1.21 to 1.21.10 start with ViaVersion 5.9 and newer.",
+  "license": "MIT",
+  "environment": "*",
+  "depends": { "viaversion": ">=5.9.0" }
+}

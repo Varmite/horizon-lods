@@ -7,3 +7,12 @@ pluginManagement {
 }
 
 rootProject.name = 'horizon-lods'
+
+// One project, and one jar, for each Minecraft version Distant Horizons is built for.
+file('versions').eachDir {
+	include it.name
+	project(":${it.name}").projectDir = it
+}
+
+// Nested in the jars for Minecraft 1.21 to 1.21.10.
+include 'viafabric-fix'

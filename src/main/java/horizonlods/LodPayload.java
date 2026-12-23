@@ -11,7 +11,7 @@ import net.minecraft.resources.Identifier;
  * One channel carries three messages, told apart by phase and direction.
  */
 final class LodPayload {
-	private static final Identifier CHANNEL = Identifier.fromNamespaceAndPath("horizon", "lod");
+	private static final Identifier CHANNEL = Identifier.tryBuild("horizon", "lod");
 
 	private LodPayload() {}
 

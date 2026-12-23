@@ -34,7 +34,7 @@ class TileEncoderTest {
 		ByteBuf in = Unpooled.wrappedBuffer(tile);
 		assertEquals(0, in.readByte());
 		String[] biomes = new String[VarInt.read(in)];
-		for (int i = 0; i < biomes.length; i++) biomes[i] = in.readString(VarInt.read(in), StandardCharsets.UTF_8);
+		for (int i = 0; i < biomes.length; i++) biomes[i] = in.readCharSequence(VarInt.read(in), StandardCharsets.UTF_8).toString();
 		assertEquals(256, VarInt.read(in));
 		List<Column> columns = new ArrayList<>();
 		for (int c = 0; c < 256; c++) {

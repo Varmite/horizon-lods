@@ -1,0 +1,14 @@
+plugins { id 'java-library' }
+
+version = '1.0.0'
+
+repositories {
+	exclusiveContent {
+		forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+		filter { includeGroup 'maven.modrinth' }
+	}
+}
+
+dependencies { compileOnly "maven.modrinth:viaversion:${viaversion_version}" }
+
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
