@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "overrides": {
-    "distanthorizons": {
-      "+depends": { "minecraft": "~26.4" },
-      "-depends": { "minecraft": "" }
-    }
-  }
-}

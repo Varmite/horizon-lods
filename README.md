@@ -14,7 +14,7 @@ This is an unofficial project, not affiliated with either.
 You need a Fabric server. Put these in its `mods` folder, each for your Minecraft version:
 
 1. [Fabric API](https://modrinth.com/mod/fabric-api)
-2. [Distant Horizons](https://modrinth.com/mod/distanthorizons) 3.4.1 (or a later 3.4.x)
+2. [Distant Horizons](https://modrinth.com/mod/distanthorizons) 3.5.0 (or a later 3.5.x)
 3. The jar for your version from the [releases](https://github.com/Varmite/horizon-lods/releases)
 
 | Minecraft | Jar ends in |
@@ -27,15 +27,12 @@ You need a Fabric server. Put these in its `mods` folder, each for your Minecraf
 | 1.21, 1.21.1 | `+1.21.1.jar` |
 | 1.20.6 | `+1.20.6.jar` |
 
-There is no Distant Horizons 3.4.1 for 1.21.7, 1.21.2 or 1.20.5. Before 1.20.2, Minecraft has no step in which the
+There is no Distant Horizons 3.5.0 for 1.21.7, 1.21.2 or 1.20.5. Before 1.20.2, Minecraft has no step in which the
 server could tell Horizon that it has LODs.
 
 **If the server is not on the same Minecraft version as Horizon**, players also need these on the server to join:
 [ViaFabric](https://modrinth.com/mod/viafabric) and [ViaVersion](https://modrinth.com/mod/viaversion) for a Horizon
 newer than the server, plus [ViaBackwards](https://modrinth.com/mod/viabackwards) for an older one.
-
-**On 26.4.1 only:** Distant Horizons 3.4.1 says it needs exactly 26.4, so Fabric refuses to start it. Copy
-[`fabric_loader_dependencies.json`](server-config/fabric_loader_dependencies.json) into the server's `config` folder.
 
 In Horizon, set **LOD Distance** above 0.
 
@@ -43,6 +40,7 @@ In Horizon, set **LOD Distance** above 0.
 
 - How far players can see is limited by `maxGenerationRequestDistance` in `config/DistantHorizons.toml`, and by each
   player's own LOD Distance.
+- With `savedLodsOnly = true` in the same file, players get only the terrain that is already saved.
 - Terrain that was never generated appears over the first seconds or minutes, nearest first.
 - Builds made far away show up after a rejoin: Horizon does not ask again for terrain it already has.
 - ViaVersion has to run on this server, not on a proxy: the mod cannot see the player's version there.
@@ -50,9 +48,6 @@ In Horizon, set **LOD Distance** above 0.
 - Modded blocks look like stone or water from afar.
 - The last ViaFabric builds for 1.21 to 1.21.10 stop the server when ViaVersion is 5.9 or newer. The jars for those
   versions carry a small fix for that.
-- Distant Horizons 3.4.1 reads biomes at the wrong height on 26.4, so the mod corrects that. LODs saved before the mod
-  was installed keep the wrong biomes until you delete `DistantHorizons.sqlite` in each dimension's `data` folder;
-  they are then generated again.
 - The mod uses Distant Horizons' internal code, so a new version of it may need a new version of this mod.
 
 ## Build

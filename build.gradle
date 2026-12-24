@@ -70,13 +70,8 @@ configure(subprojects.findAll { it.name != 'viafabric-fix' }) {
 
 	processResources {
 		def values = [version: project.version, minecraft: minecraft_range, java: java]
-		def mixins = file('src/main/resources/horizon_lods.mixins.json').exists()
 		inputs.properties values
-		inputs.property 'mixins', mixins
-		filesMatching('fabric.mod.json') {
-			expand values
-			if (!mixins) filter { line -> line.contains('mixins') ? null : line }
-		}
+		filesMatching('fabric.mod.json') { expand values }
 	}
 
 	test { useJUnitPlatform() }

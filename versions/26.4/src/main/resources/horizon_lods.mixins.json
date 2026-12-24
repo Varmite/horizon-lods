@@ -1,7 +1,0 @@
-{
-  "required": true,
-  "package": "horizonlods.mixin",
-  "compatibilityLevel": "JAVA_25",
-  "mixins": ["ChunkWrapperMixin"],
-  "injectors": { "defaultRequire": 1 }
-}

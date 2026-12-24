@@ -113,9 +113,9 @@ final class LodLevel {
 		return palette;
 	}
 
-	// shortcut: ignores Config.Server.savedLodsOnly, which released Distant Horizons lacks; check it from 3.4.2 on.
 	private boolean mayGenerate(long section) {
-		return Config.Common.WorldGenerator.generatorPlan.get().generationEnabled
+		return !Config.Server.savedLodsOnly.get()
+				&& Config.Common.WorldGenerator.generatorPlan.get().generationEnabled
 				&& provider.isRetrievalAllowed(section);
 	}
 

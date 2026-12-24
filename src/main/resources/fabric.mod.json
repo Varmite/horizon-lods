@@ -12,13 +12,12 @@
   "license": "MIT",
   "environment": "server",
   "entrypoints": { "server": ["horizonlods.HorizonLods"] },
-  "mixins": ["horizon_lods.mixins.json"],
   "depends": {
     "fabricloader": ">=0.20.1",
     "fabric-networking-api-v1": "*",
     "fabric-lifecycle-events-v1": "*",
     "minecraft": "${minecraft}",
     "java": ">=${java}",
-    "distanthorizons": ">=3.4.1 <3.5"
+    "distanthorizons": ">=3.5 <3.6"
   }
 }
